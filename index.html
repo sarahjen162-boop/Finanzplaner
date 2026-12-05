@@ -1,0 +1,1395 @@
+HTML
+
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Finanzplaner" />
+  <title>Finanzplaner</title>
+  <style>
+    :root {
+      --bg: #fff8fb;
+      --bg-accent: #f7f2ff;
+      --card: #ffffff;
+      --text: #2f2636;
+      --muted: #7b6f85;
+      --border: #efe3ee;
+      --pink: #e87aa4;
+      --pink-soft: #ffe7f0;
+      --lavender: #9b82e8;
+      --lavender-soft: #efeaff;
+      --mint: #38a88b;
+      --mint-soft: #e3f8f1;
+      --peach: #eb8c63;
+      --peach-soft: #ffede4;
+      --danger: #d95b7a;
+      --danger-soft: #ffe8ee;
+      --shadow: 0 10px 28px rgba(132, 92, 138, 0.08);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, #ffe9f3 0%, transparent 38%),
+        radial-gradient(circle at top right, #ece6ff 0%, transparent 40%),
+        var(--bg);
+      min-height: 100vh;
+      padding-bottom: 92px;
+    }
+
+    .app {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 18px 16px 24px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.55rem;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 7px 12px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 1.06rem;
+      letter-spacing: -0.01em;
+    }
+
+    .segmented {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: #faf3f8;
+      padding: 5px;
+      border-radius: 14px;
+      margin-bottom: 14px;
+    }
+
+    .segmented button {
+      border: 0;
+      background: transparent;
+      padding: 10px;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.92rem;
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .segmented button.active.expense {
+      background: var(--pink-soft);
+      color: #a93b67;
+    }
+
+    .segmented button.active.income {
+      background: var(--mint-soft);
+      color: #217861;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 560px) {
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+
+    label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #fffcfe;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+
+    input:focus, select:focus {
+      border-color: var(--pink);
+      box-shadow: 0 0 0 3px rgba(232, 122, 164, 0.16);
+    }
+
+    .field { margin-bottom: 12px; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(98px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-btn {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 14px;
+      padding: 10px 6px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    .cat-btn.selected {
+      border-color: var(--pink);
+      background: #fff4f8;
+      box-shadow: 0 4px 12px rgba(232, 122, 164, 0.18);
+    }
+
+    .cat-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      font-size: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 0;
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.94rem;
+      font-weight: 700;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #e87aa4, #a78bfa);
+      color: #fff;
+      box-shadow: 0 8px 18px rgba(176, 122, 214, 0.28);
+    }
+
+    .btn-soft {
+      background: var(--lavender-soft);
+      color: #5b43ad;
+    }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      width: auto;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .btn-toggle {
+      background: #f5eff8;
+      color: var(--text);
+      width: auto;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      border-radius: 10px;
+    }
+
+    .summary-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 14px 12px;
+      box-shadow: var(--shadow);
+    }
+
+    .stat span {
+      display: block;
+      font-size: 0.76rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .stat strong {
+      font-size: 1.08rem;
+      letter-spacing: -0.01em;
+    }
+
+    .stat.in strong { color: var(--mint); }
+    .stat.out strong { color: #c44572; }
+
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toolbar > * { flex: 1; min-width: 140px; }
+
+    .donut-wrap {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      flex-wrap: wrap;
+    }
+
+    .donut {
+      width: 156px;
+      height: 156px;
+      border-radius: 50%;
+      position: relative;
+      flex-shrink: 0;
+      margin: 0 auto;
+    }
+
+    .donut::after {
+      content: attr(data-total);
+      position: absolute;
+      inset: 26px;
+      background: var(--card);
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--text);
+      text-align: center;
+      padding: 6px;
+    }
+
+    .legend {
+      flex: 1;
+      min-width: 210px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.88rem;
+    }
+
+    .legend-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .tx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border: 1px solid var(--border);
+      border-radius: 15px;
+      background: #fffdff;
+    }
+
+    .tx-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+
+    .tx-meta { min-width: 0; }
+
+    .tx-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tx-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .tx-right {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .amount-in { color: var(--mint); font-weight: 700; }
+    .amount-out { color: #c44572; font-weight: 700; }
+
+    .bar-row { margin-bottom: 12px; }
+    .bar-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.88rem;
+      margin-bottom: 5px;
+    }
+
+    .bar-track {
+      height: 10px;
+      background: #f6eef7;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+    }
+
+    .month-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+    }
+
+    .month-table th, .month-table td {
+      padding: 8px 6px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+    }
+
+    .month-table th:first-child, .month-table td:first-child {
+      text-align: left;
+    }
+
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.9rem;
+      padding: 16px 8px;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding: 8px 8px calc(8px + env(safe-area-inset-bottom));
+      z-index: 20;
+    }
+
+    .nav-btn {
+      border: 0;
+      background: transparent;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.73rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 6px 4px;
+      border-radius: 12px;
+    }
+
+    .nav-btn.active {
+      color: #a93b67;
+      background: var(--pink-soft);
+    }
+
+    .nav-btn span.ico { font-size: 1.15rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(47, 38, 54, 0.42);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border-radius: 22px;
+      width: 100%;
+      max-width: 520px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(47, 38, 54, 0.22);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .icon-group-title {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin: 10px 0 6px;
+    }
+
+    .picker-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(42px, 1fr));
+      gap: 6px;
+    }
+
+    .pick-ico {
+      border: 1.5px solid var(--border);
+      background: #fff;
+      border-radius: 11px;
+      height: 40px;
+      font-size: 1.18rem;
+      cursor: pointer;
+    }
+
+    .pick-ico.selected {
+      border-color: var(--pink);
+      background: var(--pink-soft);
+    }
+
+    .swatch-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+    }
+
+    .swatch.selected {
+      border-color: var(--text);
+      transform: scale(1.08);
+    }
+
+    .print-only { display: none; }
+
+    @media print {
+      body {
+        background: #fff;
+        padding-bottom: 0;
+      }
+      header, .bottom-nav, #tab-entry, #tab-month, #tab-categories, .no-print, .modal-backdrop {
+        display: none !important;
+      }
+      #tab-year { display: block !important; }
+      .print-only { display: block; margin-bottom: 14px; }
+      .card, .stat {
+        box-shadow: none;
+        break-inside: avoid;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Finanzplaner</h1>
+        <p>Privat, lokal gespeichert &amp; übersichtlich</p>
+      </div>
+      <div class="badge" id="storageBadge">Lokal im Browser</div>
+    </header>
+
+    <!-- TAB 1: EINGABEN & ABOS -->
+    <section id="tab-entry" class="tab-panel active">
+      <div class="card">
+        <h2>Neue Buchung</h2>
+        <div class="segmented">
+          <button type="button" id="typeExpense" class="active expense">Ausgabe</button>
+          <button type="button" id="typeIncome" class="income">Einnahme</button>
+        </div>
+
+        <form id="txForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="txAmount">Betrag (€)</label>
+              <input id="txAmount" type="number" step="0.01" min="0.01" placeholder="z. B. 14,90" required />
+            </div>
+            <div class="field">
+              <label for="txDate">Datum</label>
+              <input id="txDate" type="date" required />
+            </div>
+          </div>
+
+          <label>Kategorie</label>
+          <div id="entryCatGrid" class="cat-grid"></div>
+
+          <div class="field">
+            <label for="txNote">Notiz (optional)</label>
+            <input id="txNote" type="text" placeholder="Wofür genau?" />
+          </div>
+
+          <button type="submit" class="btn btn-primary">Buchung speichern</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>Monatliche Fixkosten &amp; Abos</h2>
+        <form id="subForm">
+          <div class="grid-2">
+            <div class="field">
+              <label for="subTitle">Bezeichnung</label>
+              <input id="subTitle" type="text" placeholder="z. B. Miete, Gym, Streaming" required />
+            </div>
+            <div class="field">
+              <label for="subAmount">Betrag (€)</label>
+              <input id="subAmount" type="number" step="0.01" min="0.01" placeholder="z. B. 29,90" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="subCat">Kategorie</label>
+              <select id="subCat"></select>
+            </div>
+            <div class="field">
+              <label for="subDay">Abbuchungstag (1–31)</label>
+              <input id="subDay" type="number" min="1" max="31" value="1" required />
+            </div>
+          </div>
+
+          <div class="grid-2">
+            <div class="field">
+              <label for="subStart">Startmonat</label>
+              <input id="subStart" type="month" required />
+            </div>
+            <div class="field">
+              <label for="subEnd">Endmonat (leer = unendlich)</label>
+              <input id="subEnd" type="month" />
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-soft">Abo / Fixkosten anlegen</button>
+        </form>
+
+        <div id="subList" class="list" style="margin-top: 14px;"></div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MONATSÜBERSICHT -->
+    <section id="tab-month" class="tab-panel">
+      <div class="toolbar">
+        <div>
+          <label for="monthPicker">Monat</label>
+          <input id="monthPicker" type="month" />
+        </div>
+        <div>
+          <label for="monthCatFilter">Kategorie filtern</label>
+          <select id="monthCatFilter"></select>
+        </div>
+        <div>
+          <label for="monthSearch">Suche</label>
+          <input id="monthSearch" type="text" placeholder="Notiz oder Kategorie..." />
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="stat in">
+          <span>Einnahmen</span>
+          <strong id="mIncome">0,00 €</strong>
+        </div>
+        <div class="stat out">
+          <span>Ausgaben</span>
+          <strong id="mExpense">0,00 €</strong>
+        </div>
+        <div class="stat">
+          <span>Restbudget</span>
+          <strong id="mBalance">0,00 €</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Ausgaben nach Kategorie</h2>
+        <div id="monthDonutArea"></div>
+      </div>
+
+      <div class="card">
+        <h2>Aktuelle Einnahmen &amp; Ausgaben</h2>
+        <div id="monthTxList" class="list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: JAHRESÜBERSICHT -->
+    <section id="tab-year" class="tab-panel">
+      <div class="print-only">
+        <h1 id="printTitle" style="margin: 0;">Jahresbilanz – Finanzplaner</h1>
+        <p id="printDate" style="margin: 4px 0 0; color: #666; font-size: 0.85rem;"></p>
+      </div>
+
+      <div class="toolbar no-print">
+        <div>
+          <label for="yearPicker">Jahr</label>
+          <select id="yearPicker"></select>
+        </div>
+        <div style="align-self: flex-end;">
+          <button type="button" id="exportPdfBtn" class="btn btn-primary">📄 Jahresbilanz als PDF exportieren</button>
+        </div>
+      </div>
+
+      <div class="summary-row">
+        <div class="stat in">
+          <span>Jahreseinnahmen</span>
+          <strong id="yIncome">0,00 €</strong>
+        </div>
+        <div class="stat out">
+          <span>Jahresausgaben</span>
+          <strong id="yExpense">0,00 €</strong>
+        </div>
+        <div class="stat">
+          <span>Jahressaldo</span>
+          <strong id="yBalance">0,00 €</strong>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Jahresverbrauch nach Kategorien</h2>
+        <div id="yearCatBars"></div>
+      </div>
+
+      <div class="card">
+        <h2>Monatsverlauf im Jahr</h2>
+        <table class="month-table">
+          <thead>
+            <tr>
+              <th>Monat</th>
+              <th>Einnahmen</th>
+              <th>Ausgaben</th>
+              <th>Saldo</th>
+            </tr>
+          </thead>
+          <tbody id="yearMonthRows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- TAB 4: KATEGORIEN -->
+    <section id="tab-categories" class="tab-panel">
+      <div class="card">
+        <h2>Kategorien verwalten</h2>
+        <button type="button" id="openCatModalBtn" class="btn btn-primary" style="margin-bottom: 14px;">+ Eigene Kategorie erstellen</button>
+        <div id="allCatList" class="list"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Hauptnavigation">
+    <button type="button" class="nav-btn active" data-tab="entry">
+      <span class="ico">✍️</span>
+      <span>Eingaben</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="month">
+      <span class="ico">📅</span>
+      <span>Monat</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="year">
+      <span class="ico">📊</span>
+      <span>Jahr</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="categories">
+      <span class="ico">🎨</span>
+      <span>Kategorien</span>
+    </button>
+  </nav>
+
+  <!-- MODAL: EIGENE KATEGORIE -->
+  <div id="catModalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="catModalTitle">
+    <div class="modal">
+      <div class="modal-head">
+        <h2 id="catModalTitle" style="margin: 0;">Eigene Kategorie erstellen</h2>
+        <button type="button" id="closeCatModalBtn" class="btn-toggle">Schließen</button>
+      </div>
+
+      <form id="customCatForm">
+        <div class="grid-2">
+          <div class="field">
+            <label for="newCatName">Name</label>
+            <input id="newCatName" type="text" placeholder="z. B. Matcha, Nägel, Katze" required />
+          </div>
+          <div class="field">
+            <label for="newCatType">Verwendung</label>
+            <select id="newCatType">
+              <option value="expense">Ausgabe</option>
+              <option value="income">Einnahme</option>
+            </select>
+          </div>
+        </div>
+
+        <label>Farbe</label>
+        <div id="swatchRow" class="swatch-row"></div>
+
+        <label>Icon auswählen</label>
+        <div id="iconPickerContainer"></div>
+
+        <button type="submit" class="btn btn-primary" style="margin-top: 14px;">Kategorie speichern</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "finanzplaner_data_v1";
+
+    const DEFAULT_CATEGORIES = [
+      { id: "food", name: "Essen", icon: "🍓", color: "#f48fb1", bg: "#ffe8f0", type: "expense", custom: false },
+      { id: "home", name: "Wohnen", icon: "🏠", color: "#4db6ac", bg: "#e3f8f4", type: "expense", custom: false },
+      { id: "shopping", name: "Shopping", icon: "🛍️", color: "#b39ddb", bg: "#f0eaff", type: "expense", custom: false },
+      { id: "transport", name: "Transport", icon: "🚌", color: "#64b5f6", bg: "#e6f3ff", type: "expense", custom: false },
+      { id: "beauty", name: "Beauty", icon: "💅", color: "#f06292", bg: "#ffe6ef", type: "expense", custom: false },
+      { id: "fun", name: "Freizeit", icon: "🎀", color: "#ffab91", bg: "#ffefe8", type: "expense", custom: false },
+      { id: "health", name: "Gesundheit", icon: "💊", color: "#81c784", bg: "#eaf8eb", type: "expense", custom: false },
+      { id: "salary", name: "Gehalt", icon: "💰", color: "#38a88b", bg: "#e3f8f1", type: "income", custom: false },
+      { id: "side", name: "Nebenjob", icon: "✨", color: "#9575cd", bg: "#efeaff", type: "income", custom: false },
+      { id: "gift", name: "Geschenk", icon: "🎁", color: "#f48fb1", bg: "#ffe8f0", type: "income", custom: false }
+    ];
+
+    const PALETTE = [
+      { color: "#f06292", bg: "#ffe6ef" },
+      { color: "#9b82e8", bg: "#efeaff" },
+      { color: "#38a88b", bg: "#e3f8f1" },
+      { color: "#eb8c63", bg: "#ffede4" },
+      { color: "#5c9ce6", bg: "#e7f2ff" },
+      { color: "#e5a93c", bg: "#fff6df" },
+      { color: "#d96b88", bg: "#ffe8ee" },
+      { color: "#6ab7a8", bg: "#e5f6f3" }
+    ];
+
+    const ICON_GROUPS = {
+      "Beauty & Wellness": ["💅", "💄", "💇‍♀️", "🧖‍♀️", "🧴", "🌸", "🪞", "🫧"],
+      "Lifestyle & Hobby": ["🛍️", "🎁", "📚", "📷", "🎮", "🎵", "🎨", "🧶", "✈️"],
+      "Essen & Genuss": ["☕", "Matcha" && "🍵", "🍦", "🧋", "🍕", "🍣", "🍹", "🍰", "🛒"],
+      "Haushalt & Leben": ["🏠", "🪴", "🧹", "🐱", "🐶", "🚗", "🚌", "⛽", "📦"],
+      "Sport & Gesundheit": ["🏋️‍♀️", "🧘‍♀️", "🚴‍♀️", "🏊‍♀️", "💊", "🩺", "🥗"],
+      "Finanzen & Arbeit": ["💰", "🏦", "📈", "🧾", "🎓", "💻", "📱", "✨"]
+    };
+
+    const MONTH_NAMES = [
+      "Januar", "Februar", "März", "April", "Mai", "Juni",
+      "Juli", "August", "September", "Oktober", "November", "Dezember"
+    ];
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return {
+            categories: Array.isArray(parsed.categories) && parsed.categories.length ? parsed.categories : [...DEFAULT_CATEGORIES],
+            transactions: Array.isArray(parsed.transactions) ? parsed.transactions : [],
+            subscriptions: Array.isArray(parsed.subscriptions) ? parsed.subscriptions : []
+          };
+        }
+      } catch (_) {}
+      return {
+        categories: [...DEFAULT_CATEGORIES],
+        transactions: [],
+        subscriptions: []
+      };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    const state = loadState();
+    const today = new Date();
+    const currentDate = today.toISOString().slice(0, 10);
+    const currentMonth = currentDate.slice(0, 7);
+
+    let entryType = "expense";
+    let selectedCatId = "food";
+    let pickedColorIdx = 0;
+    let pickedIcon = "💅";
+
+    const euro = (n) => Number(n || 0).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function getCategory(id) {
+      return state.categories.find((c) => c.id === id) || {
+        id: "other",
+        name: "Sonstiges",
+        icon: "✨",
+        color: "#9b82e8",
+        bg: "#efeaff",
+        type: "expense"
+      };
+    }
+
+    function daysInMonth(ym) {
+      const [y, m] = ym.split("-").map(Number);
+      return new Date(y, m, 0).getDate();
+    }
+
+    function getSubscriptionEntriesForMonth(ym) {
+      const maxDay = daysInMonth(ym);
+      return state.subscriptions
+        .filter((s) => s.active !== false)
+        .filter((s) => s.startMonth <= ym && (!s.endMonth || s.endMonth >= ym))
+        .map((s) => {
+          const day = Math.min(Math.max(1, Number(s.day) || 1), maxDay);
+          return {
+            id: `sub-${s.id}-${ym}`,
+            subId: s.id,
+            isSub: true,
+            type: "expense",
+            amount: Number(s.amount),
+            categoryId: s.categoryId,
+            date: `${ym}-${String(day).padStart(2, "0")}`,
+            note: `${s.title} (Abo)`
+          };
+        });
+    }
+
+    function getEntriesForMonth(ym) {
+      const manual = state.transactions.filter((t) => (t.date || "").startsWith(ym));
+      const subs = getSubscriptionEntriesForMonth(ym);
+      return [...manual, ...subs].sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+    }
+
+    function renderEntryCategories() {
+      const grid = document.getElementById("entryCatGrid");
+      const list = state.categories.filter((c) => c.type === entryType);
+      if (!list.some((c) => c.id === selectedCatId)) {
+        selectedCatId = list[0] ? list[0].id : "";
+      }
+
+      grid.innerHTML = list.map((c) => `
+        <button type="button" class="cat-btn ${c.id === selectedCatId ? "selected" : ""}" data-cat="${c.id}">
+          <span class="cat-icon" style="background:${c.bg}; color:${c.color};">${c.icon}</span>
+          <span>${escapeHtml(c.name)}</span>
+        </button>
+      `).join("") + `
+        <button type="button" class="cat-btn" id="otherCatTrigger">
+          <span class="cat-icon" style="background:#efeaff; color:#7e63d6;">➕</span>
+          <span>Sonstiges</span>
+        </button>
+      `;
+
+      grid.querySelectorAll("[data-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          selectedCatId = btn.dataset.cat;
+          renderEntryCategories();
+        });
+      });
+
+      document.getElementById("otherCatTrigger").addEventListener("click", openCatModal);
+    }
+
+    function renderSubCategorySelect() {
+      const sel = document.getElementById("subCat");
+      const expenseCats = state.categories.filter((c) => c.type === "expense");
+      sel.innerHTML = expenseCats.map((c) => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join("");
+    }
+
+    function renderSubscriptions() {
+      const box = document.getElementById("subList");
+      if (!state.subscriptions.length) {
+        box.innerHTML = `<div class="empty">Noch keine monatlichen Fixkosten angelegt.</div>`;
+        return;
+      }
+
+      box.innerHTML = state.subscriptions.map((s) => {
+        const cat = getCategory(s.categoryId);
+        const range = s.endMonth ? `${s.startMonth} bis ${s.endMonth}` : `ab ${s.startMonth} · unendlich`;
+        return `
+          <div class="tx-item" style="opacity:${s.active === false ? "0.55" : "1"};">
+            <div class="tx-left">
+              <div class="cat-icon" style="background:${cat.bg}; color:${cat.color};">${cat.icon}</div>
+              <div class="tx-meta">
+                <div class="tx-title">${escapeHtml(s.title)}</div>
+                <div class="tx-sub">Tag ${s.day} · ${range}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="amount-out">-${euro(s.amount)}</span>
+              <button type="button" class="btn-toggle" data-toggle-sub="${s.id}">${s.active === false ? "Aktivieren" : "Pausieren"}</button>
+              <button type="button" class="btn-danger" data-del-sub="${s.id}">Löschen</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      box.querySelectorAll("[data-toggle-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const item = state.subscriptions.find((x) => x.id === btn.dataset.toggleSub);
+          if (item) {
+            item.active = item.active === false;
+            saveState();
+            renderAll();
+          }
+        });
+      });
+
+      box.querySelectorAll("[data-del-sub]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.subscriptions = state.subscriptions.filter((x) => x.id !== btn.dataset.delSub);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderMonthView() {
+      const ym = document.getElementById("monthPicker").value || currentMonth;
+      const filterSel = document.getElementById("monthCatFilter");
+      const prevFilter = filterSel.value || "all";
+      filterSel.innerHTML = `<option value="all">Alle Kategorien</option>` +
+        state.categories.map((c) => `<option value="${c.id}">${c.icon} ${escapeHtml(c.name)}</option>`).join("");
+      filterSel.value = [...filterSel.options].some((o) => o.value === prevFilter) ? prevFilter : "all";
+
+      const entries = getEntriesForMonth(ym);
+      const totalIn = entries.filter((e) => e.type === "income").reduce((s, e) => s + e.amount, 0);
+      const totalOut = entries.filter((e) => e.type === "expense").reduce((s, e) => s + e.amount, 0);
+
+      document.getElementById("mIncome").textContent = euro(totalIn);
+      document.getElementById("mExpense").textContent = euro(totalOut);
+      document.getElementById("mBalance").textContent = euro(totalIn - totalOut);
+
+      const byCat = {};
+      entries.filter((e) => e.type === "expense").forEach((e) => {
+        byCat[e.categoryId] = (byCat[e.categoryId] || 0) + e.amount;
+      });
+
+      const donutArea = document.getElementById("monthDonutArea");
+      const catSlices = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+
+      if (!catSlices.length) {
+        donutArea.innerHTML = `<div class="empty">Keine Ausgaben in diesem Monat.</div>`;
+      } else {
+        let acc = 0;
+        const stops = catSlices.map(([cid, val]) => {
+          const cat = getCategory(cid);
+          const start = (acc / totalOut) * 100;
+          acc += val;
+          const end = (acc / totalOut) * 100;
+          return `${cat.color} ${start.toFixed(1)}% ${end.toFixed(1)}%`;
+        });
+
+        donutArea.innerHTML = `
+          <div class="donut-wrap">
+            <div class="donut" data-total="${euro(totalOut)}" style="background: conic-gradient(${stops.join(", ")});"></div>
+            <div class="legend">
+              ${catSlices.map(([cid, val]) => {
+                const cat = getCategory(cid);
+                const pct = ((val / totalOut) * 100).toFixed(0);
+                return `
+                  <div class="legend-item">
+                    <div class="legend-left">
+                      <span class="dot" style="background:${cat.color};"></span>
+                      <span>${cat.icon} ${escapeHtml(cat.name)}</span>
+                    </div>
+                    <strong>${euro(val)} (${pct}%)</strong>
+                  </div>
+                `;
+              }).join("")}
+            </div>
+          </div>
+        `;
+      }
+
+      const query = (document.getElementById("monthSearch").value || "").trim().toLowerCase();
+      const filtered = entries.filter((e) => {
+        if (filterSel.value !== "all" && e.categoryId !== filterSel.value) return false;
+        if (!query) return true;
+        const cat = getCategory(e.categoryId);
+        return (e.note || "").toLowerCase().includes(query) || cat.name.toLowerCase().includes(query);
+      });
+
+      const listEl = document.getElementById("monthTxList");
+      if (!filtered.length) {
+        listEl.innerHTML = `<div class="empty">Keine passenden Buchungen gefunden.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map((e) => {
+        const cat = getCategory(e.categoryId);
+        return `
+          <div class="tx-item">
+            <div class="tx-left">
+              <div class="cat-icon" style="background:${cat.bg}; color:${cat.color};">${cat.icon}</div>
+              <div class="tx-meta">
+                <div class="tx-title">${escapeHtml(e.note || cat.name)}</div>
+                <div class="tx-sub">${escapeHtml(cat.name)} · ${e.date}</div>
+              </div>
+            </div>
+            <div class="tx-right">
+              <span class="${e.type === "income" ? "amount-in" : "amount-out"}">
+                ${e.type === "income" ? "+" : "-"}${euro(e.amount)}
+              </span>
+              ${e.isSub ? "" : `<button type="button" class="btn-danger" data-del-tx="${e.id}">Löschen</button>`}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-del-tx]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.transactions = state.transactions.filter((t) => t.id !== btn.dataset.delTx);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function populateYearPicker() {
+      const years = new Set([today.getFullYear()]);
+      state.transactions.forEach((t) => {
+        const y = Number((t.date || "").slice(0, 4));
+        if (y) years.add(y);
+      });
+      state.subscriptions.forEach((s) => {
+        const y = Number((s.startMonth || "").slice(0, 4));
+        if (y) years.add(y);
+      });
+
+      const sel = document.getElementById("yearPicker");
+      const current = Number(sel.value) || today.getFullYear();
+      const sorted = [...years].sort((a, b) => b - a);
+      sel.innerHTML = sorted.map((y) => `<option value="${y}">${y}</option>`).join("");
+      sel.value = sorted.includes(current) ? String(current) : String(sorted[0]);
+    }
+
+    function renderYearView() {
+      populateYearPicker();
+      const year = Number(document.getElementById("yearPicker").value) || today.getFullYear();
+
+      document.getElementById("printTitle").textContent = `Jahresbilanz ${year} – Finanzplaner`;
+      document.getElementById("printDate").textContent = `Erstellt am ${new Date().toLocaleDateString("de-DE")}`;
+
+      let yIn = 0;
+      let yOut = 0;
+      const byCat = {};
+      const monthRows = [];
+
+      for (let m = 1; m <= 12; m++) {
+        const ym = `${year}-${String(m).padStart(2, "0")}`;
+        const entries = getEntriesForMonth(ym);
+        const mIn = entries.filter((e) => e.type === "income").reduce((s, e) => s + e.amount, 0);
+        const mOut = entries.filter((e) => e.type === "expense").reduce((s, e) => s + e.amount, 0);
+        yIn += mIn;
+        yOut += mOut;
+        entries.filter((e) => e.type === "expense").forEach((e) => {
+          byCat[e.categoryId] = (byCat[e.categoryId] || 0) + e.amount;
+        });
+        monthRows.push({ name: MONTH_NAMES[m - 1], mIn, mOut });
+      }
+
+      document.getElementById("yIncome").textContent = euro(yIn);
+      document.getElementById("yExpense").textContent = euro(yOut);
+      document.getElementById("yBalance").textContent = euro(yIn - yOut);
+
+      const bars = document.getElementById("yearCatBars");
+      const sortedCats = Object.entries(byCat).sort((a, b) => b[1] - a[1]);
+      if (!sortedCats.length) {
+        bars.innerHTML = `<div class="empty">Noch keine Ausgaben für ${year}.</div>`;
+      } else {
+        bars.innerHTML = sortedCats.map(([cid, val]) => {
+          const cat = getCategory(cid);
+          const pct = yOut ? (val / yOut) * 100 : 0;
+          return `
+            <div class="bar-row">
+              <div class="bar-head">
+                <span>${cat.icon} ${escapeHtml(cat.name)}</span>
+                <strong>${euro(val)} (${pct.toFixed(1)}%)</strong>
+              </div>
+              <div class="bar-track">
+                <div class="bar-fill" style="width:${pct.toFixed(1)}%; background:${cat.color};"></div>
+              </div>
+            </div>
+          `;
+        }).join("");
+      }
+
+      document.getElementById("yearMonthRows").innerHTML = monthRows.map((r) => `
+        <tr>
+          <td>${r.name}</td>
+          <td>${euro(r.mIn)}</td>
+          <td>${euro(r.mOut)}</td>
+          <td><strong>${euro(r.mIn - r.mOut)}</strong></td>
+        </tr>
+      `).join("");
+    }
+
+    function renderCategoriesTab() {
+      const box = document.getElementById("allCatList");
+      box.innerHTML = state.categories.map((c) => `
+        <div class="tx-item">
+          <div class="tx-left">
+            <div class="cat-icon" style="background:${c.bg}; color:${c.color};">${c.icon}</div>
+            <div class="tx-meta">
+              <div class="tx-title">${escapeHtml(c.name)}</div>
+              <div class="tx-sub">${c.type === "income" ? "Einnahme" : "Ausgabe"}${c.custom ? " · Eigene Kategorie" : ""}</div>
+            </div>
+          </div>
+          <div class="tx-right">
+            ${c.custom ? `<button type="button" class="btn-danger" data-del-cat="${c.id}">Löschen</button>` : ""}
+          </div>
+        </div>
+      `).join("");
+
+      box.querySelectorAll("[data-del-cat]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          state.categories = state.categories.filter((c) => c.id !== btn.dataset.delCat);
+          saveState();
+          renderAll();
+        });
+      });
+    }
+
+    function renderModalPickers() {
+      const swatchRow = document.getElementById("swatchRow");
+      swatchRow.innerHTML = PALETTE.map((p, idx) => `
+        <button type="button" class="swatch ${idx === pickedColorIdx ? "selected" : ""}" style="background:${p.color};" data-swatch="${idx}" aria-label="Farbe ${idx + 1}"></button>
+      `).join("");
+
+      swatchRow.querySelectorAll("[data-swatch]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pickedColorIdx = Number(btn.dataset.swatch);
+          renderModalPickers();
+        });
+      });
+
+      const container = document.getElementById("iconPickerContainer");
+      container.innerHTML = Object.entries(ICON_GROUPS).map(([group, icons]) => `
+        <div class="icon-group-title">${group}</div>
+        <div class="picker-grid">
+          ${icons.map((ico) => `
+            <button type="button" class="pick-ico ${ico === pickedIcon ? "selected" : ""}" data-ico="${ico}">${ico}</button>
+          `).join("")}
+        </div>
+      `).join("");
+
+      container.querySelectorAll("[data-ico]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          pickedIcon = btn.dataset.ico;
+          renderModalPickers();
+        });
+      });
+    }
+
+    function openCatModal() {
+      document.getElementById("newCatType").value = entryType;
+      renderModalPickers();
+      document.getElementById("catModalBackdrop").classList.add("open");
+    }
+
+    function closeCatModal() {
+      document.getElementById("catModalBackdrop").classList.remove("open");
+    }
+
+    function renderAll() {
+      renderEntryCategories();
+      renderSubCategorySelect();
+      renderSubscriptions();
+      renderMonthView();
+      renderYearView();
+      renderCategoriesTab();
+    }
+
+    document.getElementById("txDate").value = currentDate;
+    document.getElementById("subStart").value = currentMonth;
+    document.getElementById("monthPicker").value = currentMonth;
+
+    document.getElementById("typeExpense").addEventListener("click", () => {
+      entryType = "expense";
+      document.getElementById("typeExpense").classList.add("active");
+      document.getElementById("typeIncome").classList.remove("active");
+      renderEntryCategories();
+    });
+
+    document.getElementById("typeIncome").addEventListener("click", () => {
+      entryType = "income";
+      document.getElementById("typeIncome").classList.add("active");
+      document.getElementById("typeExpense").classList.remove("active");
+      renderEntryCategories();
+    });
+
+    document.getElementById("txForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("txAmount").value);
+      if (!amount || amount <= 0) return;
+
+      state.transactions.push({
+        id: String(Date.now()),
+        type: entryType,
+        amount,
+        date: document.getElementById("txDate").value || currentDate,
+        categoryId: selectedCatId,
+        note: document.getElementById("txNote").value.trim()
+      });
+      saveState();
+      document.getElementById("txAmount").value = "";
+      document.getElementById("txNote").value = "";
+      renderAll();
+    });
+
+    document.getElementById("subForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const amount = parseFloat(document.getElementById("subAmount").value);
+      const title = document.getElementById("subTitle").value.trim();
+      if (!title || !amount || amount <= 0) return;
+
+      state.subscriptions.push({
+        id: String(Date.now()),
+        title,
+        amount,
+        categoryId: document.getElementById("subCat").value,
+        day: Number(document.getElementById("subDay").value) || 1,
+        startMonth: document.getElementById("subStart").value || currentMonth,
+        endMonth: document.getElementById("subEnd").value || "",
+        active: true
+      });
+      saveState();
+      e.target.reset();
+      document.getElementById("subDay").value = "1";
+      document.getElementById("subStart").value = currentMonth;
+      renderAll();
+    });
+
+    document.getElementById("customCatForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const name = document.getElementById("newCatName").value.trim();
+      const type = document.getElementById("newCatType").value;
+      if (!name) return;
+
+      const palette = PALETTE[pickedColorIdx] || PALETTE[0];
+      const id = `custom_${Date.now()}`;
+      state.categories.push({
+        id,
+        name,
+        icon: pickedIcon,
+        color: palette.color,
+        bg: palette.bg,
+        type,
+        custom: true
+      });
+      saveState();
+      entryType = type;
+      selectedCatId = id;
+      document.getElementById("typeExpense").classList.toggle("active", type === "expense");
+      document.getElementById("typeIncome").classList.toggle("active", type === "income");
+      document.getElementById("newCatName").value = "";
+      closeCatModal();
+      renderAll();
+    });
+
+    document.querySelectorAll(".nav-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.toggle("active", p.id === `tab-${tab}`));
+      });
+    });
+
+    document.getElementById("monthPicker").addEventListener("change", renderMonthView);
+    document.getElementById("monthCatFilter").addEventListener("change", renderMonthView);
+    document.getElementById("monthSearch").addEventListener("input", renderMonthView);
+    document.getElementById("yearPicker").addEventListener("change", renderYearView);
+    document.getElementById("exportPdfBtn").addEventListener("click", () => window.print());
+    document.getElementById("openCatModalBtn").addEventListener("click", openCatModal);
+    document.getElementById("closeCatModalBtn").addEventListener("click", closeCatModal);
+    document.getElementById("catModalBackdrop").addEventListener("click", (e) => {
+      if (e.target.id === "catModalBackdrop") closeCatModal();
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
